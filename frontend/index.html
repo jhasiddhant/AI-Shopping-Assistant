@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shoppy - AI Shopping Assistant</title>
+    <link rel="stylesheet" href="./static/style.css">
+</head>
+<body>
+    <div class="chat-container">
+        <div class="sidebar">
+            <div class="logo">
+                <h1>🛍️ Shoppy</h1>
+            </div>
+            <div class="new-chat-btn">
+                <button id="new-chat">+ New Chat</button>
+            </div>
+        </div>
+        <div class="chat-window">
+            <div class="chat-messages">
+                <div class="welcome-container">
+                    <h2>Welcome to Shoppy! 🛍️</h2>
+                    <p>Your personal AI shopping assistant. Ask me to find products, compare items, or give you recommendations!</p>
+                    <div class="example-prompts">
+                        <div class="prompt">"Find me a new pair of running shoes"</div>
+                        <div class="prompt">"What are the best headphones under $100?"</div>
+                        <div class="prompt">"Show me some stylish summer dresses"</div>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="user-input" placeholder="Ask Shoppy anything...">
+                <button id="send-btn">Send</button>
+            </div>
+        </div>
+    </div>
+    <script src="./static/script.js"></script>
+</body>
+</html>

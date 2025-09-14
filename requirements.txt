@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+supabase
+qdrant-client
+sentence-transformers
+nltk
+pandas
+numpy
+requests
+python-dotenv
+python-multipart
