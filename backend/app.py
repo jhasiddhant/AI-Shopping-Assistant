@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Query
 from fastapi.middleware.cors import CORSMiddleware
 import backend.services as services 
 from backend.models import SearchRequest, ChatRequest, ChatResponse
@@ -11,15 +11,15 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 @app.get("/products", tags=["Products"])
-def get_all_products():
+def get_all_products(limit: int = Query(10, ge=1, le=100), offset: int = Query(0, ge=0)):
     """API 1: Get all products from the catalog."""
-    return services.get_all_products_from_db()
+    return services.get_all_products_from_db(limit=limit, offset=offset)
 
 @app.post("/search", tags=["Search"])
 def search_products(request: SearchRequest):

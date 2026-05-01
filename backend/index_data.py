@@ -1,17 +1,5 @@
-import os
-from dotenv import load_dotenv
-from supabase import create_client
-from qdrant_client import QdrantClient, models
-from sentence_transformers import SentenceTransformer
-
-load_dotenv(dotenv_path='../.env')
-
-# 1. Initialize Clients
-supabase = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_KEY"])
-qdrant = QdrantClient(url=os.environ["QDRANT_URL"], api_key=os.environ["QDRANT_KEY"])
-embedding_model = SentenceTransformer('all-MiniLM-L6-v2') # A powerful and efficient model
-
-QDRANT_COLLECTION_NAME = "products"
+from backend.config import supabase, qdrant, embedding_model, QDRANT_COLLECTION_NAME
+from qdrant_client import models
 
 def run_indexing():
     """Fetches products from Supabase, creates embeddings, and upserts them into Qdrant."""
@@ -25,16 +13,17 @@ def run_indexing():
         print("No products found in Supabase.")
         return
 
-    # 3. Ensure the Qdrant collection exists
+    # 3. Ensure the Qdrant collection exists (create only if missing)
     # The vector size for 'all-MiniLM-L6-v2' is 384
     try:
-        qdrant.recreate_collection(
+        qdrant.get_collection(QDRANT_COLLECTION_NAME)
+        print(f"Qdrant collection '{QDRANT_COLLECTION_NAME}' already exists.")
+    except Exception:
+        qdrant.create_collection(
             collection_name=QDRANT_COLLECTION_NAME,
             vectors_config=models.VectorParams(size=384, distance=models.Distance.COSINE),
         )
         print(f"Qdrant collection '{QDRANT_COLLECTION_NAME}' created.")
-    except Exception:
-        print(f"Qdrant collection '{QDRANT_COLLECTION_NAME}' already exists or failed to create.")
 
     # 4. Create a descriptive text document for each product
     documents = []

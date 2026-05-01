@@ -10,7 +10,7 @@ SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
-CSV_FOLDER = "./datasets"
+CSV_FOLDER = os.path.join(os.path.dirname(__file__), "datasets")
 
 def load_csv_to_supabase(file_path: str):
     print(f"Loading {file_path}...")

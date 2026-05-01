@@ -33,7 +33,11 @@ document.addEventListener('DOMContentLoaded', () => {
         appendMessage(messageText, 'user');
         userInput.value = '';
 
-        fetch('http://127.0.0.1:8000/chat', {
+        const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+            ? 'http://127.0.0.1:8000'
+            : '';
+
+        fetch(`${API_BASE}/chat`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -69,14 +73,29 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.appendChild(document.createTextNode(str));
+        return div.innerHTML;
+    }
+
     function appendMessage(text, sender) {
         const messageDiv = document.createElement('div');
         messageDiv.classList.add('message', `${sender}-message`);
         
-        // Convert markdown-style formatting to HTML for better display
-        const formattedText = text
+        // Escape HTML first to prevent XSS, then apply markdown formatting
+        const safeText = escapeHtml(text);
+        const formattedText = safeText
             .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-            .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>')
+            .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (match, label, url) => {
+                try {
+                    const parsed = new URL(url, window.location.origin);
+                    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                        return `<a href="${parsed.href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+                    }
+                } catch (e) {}
+                return label;
+            })
             .replace(/\n/g, '<br>');
         
         messageDiv.innerHTML = formattedText;

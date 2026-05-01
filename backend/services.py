@@ -4,8 +4,17 @@ import random
 import time
 import unicodedata
 import nltk
-nltk.download('punkt')
-nltk.download('wordnet')
+import os
+
+_nltk_data_dir = os.path.join(os.path.dirname(__file__), '..', 'nltk_data')
+nltk.data.path.insert(0, _nltk_data_dir)
+
+for resource in ['tokenizers/punkt', 'corpora/wordnet']:
+    try:
+        nltk.data.find(resource)
+    except LookupError:
+        nltk.download(resource.split('/')[-1], download_dir=_nltk_data_dir, quiet=True)
+
 from nltk.stem import WordNetLemmatizer
 from nltk.corpus import wordnet
 
@@ -163,7 +172,7 @@ def _refresh_product_id_cache(force: bool = False):
         resp = supabase.table("products").select("id").limit(100000).execute()
         _PRODUCT_ID_CACHE = [r["id"] for r in (resp.data or []) if "id" in r]
         _PRODUCT_ID_CACHE_LAST_LOAD = now
-        print(f"[RANDOM] Loaded {_PRODUCT_ID_CACHE.__len__()} product IDs into cache")
+        print(f"[RANDOM] Loaded {len(_PRODUCT_ID_CACHE)} product IDs into cache")
     except Exception as e:
         print(f"[RANDOM] Failed loading product IDs: {e}")
         _PRODUCT_ID_CACHE = []
@@ -337,10 +346,14 @@ def process_chat_query(query: str):
             ]
         }
         
-        response = requests.post(GROQ_URL, headers=headers, json=payload)
-        response.raise_for_status()
-        result = response.json()
-        ai_response = result["choices"][0]["message"]["content"]
+        try:
+            response = requests.post(GROQ_URL, headers=headers, json=payload, timeout=30)
+            response.raise_for_status()
+            result = response.json()
+            ai_response = result["choices"][0]["message"]["content"]
+        except (requests.RequestException, KeyError, IndexError) as e:
+            print(f"Groq API error: {e}")
+            ai_response = "Hey there! I'm Shoppy, your shopping assistant. How can I help you find products today?"
         
         return {
             "message": ai_response,
@@ -399,10 +412,14 @@ def process_chat_query(query: str):
         ]
     }
 
-    response = requests.post(GROQ_URL, headers=headers, json=payload)
-    response.raise_for_status()
-    result = response.json()
-    ai_response = result["choices"][0]["message"]["content"]
+    try:
+        response = requests.post(GROQ_URL, headers=headers, json=payload, timeout=30)
+        response.raise_for_status()
+        result = response.json()
+        ai_response = result["choices"][0]["message"]["content"]
+    except (requests.RequestException, KeyError, IndexError) as e:
+        print(f"Groq API error: {e}")
+        ai_response = "Here are some products I found for you!"
 
     return {
         "message": ai_response,
